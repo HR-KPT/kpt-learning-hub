@@ -1,0 +1,159 @@
+{
+  "course_id": "KPT-ONBOARDING-2026",
+  "title": "Tài liệu Đào tạo Hội nhập KPT Group",
+  "source_file": "KPTGROUP - ON BOARDING VER 2 UPDATED 10.2026.pptx",
+  "source_slides": 40,
+  "extraction_note": "Transcribed editable slide text from the original 40-slide PowerPoint. Text embedded in images/video and visual layouts are not fully represented. Refer to original deck for complete context.",
+  "publication_note": "Source wording is preserved; no policy or legal validation has been applied.",
+  "modules": [
+    {
+      "id": "M01",
+      "title": "Giới thiệu KPT Group",
+      "slides": [
+        1,
+        2,
+        3,
+        4,
+        6,
+        7
+      ]
+    },
+    {
+      "id": "M02",
+      "title": "Văn hóa doanh nghiệp – CARE",
+      "slides": [
+        5,
+        8,
+        9,
+        10
+      ]
+    },
+    {
+      "id": "M03",
+      "title": "Nội quy và thời gian làm việc",
+      "slides": [
+        11,
+        12,
+        13,
+        14,
+        15,
+        16
+      ]
+    },
+    {
+      "id": "M04",
+      "title": "Chấm công và tiền lương",
+      "slides": [
+        17,
+        18
+      ]
+    },
+    {
+      "id": "M05",
+      "title": "Đồng phục và tác phong",
+      "slides": [
+        19,
+        20,
+        21,
+        22
+      ]
+    },
+    {
+      "id": "M06",
+      "title": "Chính sách phúc lợi",
+      "slides": [
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29
+      ]
+    },
+    {
+      "id": "M07",
+      "title": "Xử lý kỷ luật",
+      "slides": [
+        30,
+        31,
+        32,
+        33,
+        34,
+        35
+      ]
+    },
+    {
+      "id": "M08",
+      "title": "Kiểm tra nhanh",
+      "slides": [
+        37,
+        38,
+        39,
+        40
+      ]
+    }
+  ],
+  "quizzes": [
+    {
+      "slide": 38,
+      "question": "Bạn muốn nghỉ phép 2 ngày có kế hoạch. Bạn cần làm gì trước?",
+      "options": [
+        "Làm đơn trên Misa trước ít nhất 1 ngày",
+        "Chỉ báo miệng với quản lý",
+        "Nghỉ trước rồi bổ sung đơn sau"
+      ],
+      "source_correct_option": 0
+    },
+    {
+      "slide": 39,
+      "question": "Đi muộn từ 1–5 phút thì điều gì xảy ra?",
+      "options": [
+        "Không trừ công nhưng vẫn tính là vi phạm",
+        "Không tính là vi phạm",
+        "Tự động trừ nửa ngày công"
+      ],
+      "source_correct_option": 0
+    },
+    {
+      "slide": 40,
+      "question": "C.A.R.E. của KPT gồm 4 giá trị nào?",
+      "options": [
+        "Cam kết • Thích ứng • Tôn trọng • Hiệu quả",
+        "Cam kết • An toàn • Trách nhiệm • Đổi mới",
+        "Chất lượng • An toàn • Tốc độ • Hiệu suất"
+      ],
+      "source_correct_option": 0
+    }
+  ],
+  "validation_flags": [
+    {
+      "slides": [
+        12,
+        14,
+        15,
+        16,
+        17,
+        18,
+        26,
+        28,
+        31,
+        32,
+        33,
+        34,
+        35
+      ],
+      "status": "HR/legal review required before employee-facing publication",
+      "reason": "Working-time, leave, payroll, employee benefits and disciplinary provisions require confirmation against current approved company policies and applicable law."
+    },
+    {
+      "slides": [
+        25,
+        28
+      ],
+      "status": "Source ambiguity",
+      "reason": "The source slide displays compensation percentages/amounts without enough extracted context to interpret every figure confidently."
+    }
+  ],
+  "slides": []
+}
