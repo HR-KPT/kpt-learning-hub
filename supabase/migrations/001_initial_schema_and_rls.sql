@@ -261,9 +261,9 @@ create policy quizzes_editors_all on public.quizzes for all to authenticated
 create policy attempts_read on public.quiz_attempts for select to authenticated
   using (learner_id = auth.uid() or public.is_hr_admin()
     or (public.current_app_role() = 'manager' and public.shares_department(learner_id)));
-create policy attempts_self_insert on public.quiz_attempts for insert to authenticated
-  with check (learner_id = auth.uid());
--- No self-update/delete policy: submitted attempts are immutable from client roles.
+-- No client insert/update/delete policy for quiz attempts. A trusted server-side
+-- grading endpoint must validate answers, calculate score and write the attempt.
+-- This prevents a browser client from submitting an arbitrary score or passed=true.
 
 create policy badges_read on public.badges for select to authenticated using (true);
 create policy badges_hr_manage on public.badges for all to authenticated
@@ -296,7 +296,8 @@ grant select on public.departments, public.courses, public.modules, public.lesso
 grant select on public.profiles to authenticated;
 revoke all on public.quiz_answer_keys from anon, authenticated;
 grant select, insert, update on public.lesson_progress to authenticated;
-grant select, insert on public.quiz_attempts, public.learning_events to authenticated;
+grant select on public.quiz_attempts to authenticated;
+grant insert on public.learning_events to authenticated;
 grant select on public.enrollments, public.learner_badges, public.application_reviews to authenticated;
 grant insert on public.application_reviews to authenticated;
 grant insert, update, delete on public.courses, public.modules, public.lessons, public.quizzes, public.badges to authenticated;
