@@ -87,8 +87,18 @@ create table if not exists public.quizzes (
   quiz_type text not null default 'post'
     check (quiz_type in ('pre','module','post','scenario')),
   pass_score numeric(5,2) not null default 70 check (pass_score between 0 and 100),
+  -- Store prompts/options only. Never place correct answers in learner-readable JSON.
   questions jsonb not null default '[]'::jsonb,
   is_published boolean not null default false
+);
+
+-- Correct answers are private server-side data. Grade attempts in a trusted Edge Function.
+create table if not exists public.quiz_answer_keys (
+  id uuid primary key default gen_random_uuid(),
+  quiz_id uuid not null references public.quizzes(id) on delete cascade,
+  question_key text not null,
+  correct_option integer not null check (correct_option >= 0),
+  unique (quiz_id, question_key)
 );
 
 create table if not exists public.quiz_attempts (
@@ -189,6 +199,7 @@ alter table public.lessons enable row level security;
 alter table public.enrollments enable row level security;
 alter table public.lesson_progress enable row level security;
 alter table public.quizzes enable row level security;
+alter table public.quiz_answer_keys enable row level security; -- no client policies
 alter table public.quiz_attempts enable row level security;
 alter table public.badges enable row level security;
 alter table public.learner_badges enable row level security;
@@ -204,8 +215,8 @@ create policy departments_hr_all on public.departments for all to authenticated
 create policy profiles_read on public.profiles for select to authenticated
   using (id = auth.uid() or public.is_hr_admin()
     or (public.current_app_role() = 'manager' and public.shares_department(id)));
-create policy profiles_update_self on public.profiles for update to authenticated
-  using (id = auth.uid()) with check (id = auth.uid());
+-- No self-service profile update policy: users must not change role, employee code,
+-- active status, or department. Route profile changes through HR-controlled workflows.
 create policy profiles_hr_all on public.profiles for all to authenticated
   using (public.is_hr_admin()) with check (public.is_hr_admin());
 
@@ -282,7 +293,8 @@ create policy application_reviews_hr_manage on public.application_reviews for al
 -- Explicitly grant only the required table privileges; RLS remains the row-level boundary.
 grant usage on schema public to authenticated;
 grant select on public.departments, public.courses, public.modules, public.lessons, public.quizzes, public.badges to authenticated;
-grant select, update on public.profiles to authenticated;
+grant select on public.profiles to authenticated;
+revoke all on public.quiz_answer_keys from anon, authenticated;
 grant select, insert, update on public.lesson_progress to authenticated;
 grant select, insert on public.quiz_attempts, public.learning_events to authenticated;
 grant select on public.enrollments, public.learner_badges, public.application_reviews to authenticated;
@@ -290,6 +302,8 @@ grant insert on public.application_reviews to authenticated;
 grant insert, update, delete on public.courses, public.modules, public.lessons, public.quizzes, public.badges to authenticated;
 grant insert, update, delete on public.departments, public.enrollments, public.learner_badges to authenticated;
 
+-- Quiz grading must run server-side (e.g. Supabase Edge Function with service role).
+-- Never return quiz_answer_keys to a browser. Validate score and pass status server-side.
 -- IMPORTANT: This is a security-oriented starting point, not a certified audit.
 -- Validate policy behavior with separate learner / manager / editor / HR test accounts.
 -- Never let users change their own role or employee_code through a self-service profile update.
