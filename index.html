@@ -195,7 +195,7 @@ return '<h2>Quản lý đào tạo KPT</h2><p class="muted">Bản demo lưu trê
 function updateTrainingField(id,field,value){let x=(db.trainingRequests||[]).find(r=>r.id===id);if(!x)return;if(field==='actualCost'){if(value===''){delete x.actualCost}else{let n=Number(value);if(!Number.isFinite(n)||n<0){alert('Chi phí thực tế phải là số không âm.');render();return}x.actualCost=n}}else if(field==='status'){x.status=value}save();render()}
 async function profileAdminView(){
 if(!authUser||!authProfile||authProfile.role!=='hr_admin')return '<div class="card">Chỉ HR Admin đã đăng nhập mới được truy cập.</div>';
-return '<h2>Quản trị hồ sơ nhân sự</h2><p class="muted">Tạo/cập nhật hồ sơ cho tài khoản đã tồn tại trong Supabase Authentication. Màn hình này không tự tạo tài khoản đăng nhập.</p><div class="card"><h3>Thêm hoặc cập nhật hồ sơ</h3><form id="profileAdminForm" action="#" onsubmit="event.preventDefault();saveProfileAdmin(this);return false;"><label class="field">UID từ Authentication → Users<input name="id" required placeholder="Dán UID của tài khoản Supabase"></label><div class="grid"><label class="field">Mã nhân viên<input name="employee_code" required maxlength="50"></label><label class="field">Họ và tên<input name="display_name" required maxlength="120"></label></div><div class="grid"><label class="field">Phòng ban<select name="department_id" id="profileDepartment"><option value="">Chưa phân phòng ban</option></select></label><label class="field">Quản lý trực tiếp<select name="manager_id" id="profileManager"><option value="">Chưa phân công</option></select></label><label class="field">Vai trò<select name="role"><option value="learner">Học viên</option><option value="manager">Quản lý</option><option value="content_editor">Biên tập nội dung</option><option value="hr_admin">HR Admin</option></select></label></div><label><input type="checkbox" name="is_active" checked> Tài khoản đang hoạt động</label><p><button type="submit">Lưu hồ sơ</button></p><p id="profileAdminMessage" class="muted"></p></form></div><div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h3>Danh sách hồ sơ</h3><button class="secondary" onclick="loadProfileAdmin()">Tải lại</button></div><div id="profileAdminList" class="muted">Đang tải…</div></div>';
+return '<h2>Quản trị hồ sơ nhân sự</h2><p class="muted">Tạo/cập nhật hồ sơ cho tài khoản đã tồn tại trong Supabase Authentication. Màn hình này không tự tạo tài khoản đăng nhập.</p><div class="card"><h3>Thêm hoặc cập nhật hồ sơ</h3><form id="profileAdminForm" action="#" onsubmit="event.preventDefault();saveProfileAdmin(this);return false;"><label class="field">UID từ Supabase Authentication → Users<input name="id" required autocomplete="off" placeholder="Dán UUID của tài khoản đã được tạo"><small class="muted">Bắt buộc: tài khoản phải tồn tại trong Supabase → Authentication → Users. Sao chép đúng trường UID (UUID), không dùng mã nhân viên hoặc email. Màn hình này chỉ tạo/cập nhật hồ sơ, không tạo tài khoản đăng nhập.</small></label><div class="grid"><label class="field">Mã nhân viên<input name="employee_code" required maxlength="50"></label><label class="field">Họ và tên<input name="display_name" required maxlength="120"></label></div><div class="grid"><label class="field">Phòng ban<select name="department_id" id="profileDepartment"><option value="">Chưa phân phòng ban</option></select></label><label class="field">Quản lý trực tiếp<select name="manager_id" id="profileManager"><option value="">Chưa phân công</option></select></label><label class="field">Vai trò<select name="role"><option value="learner">Học viên</option><option value="manager">Quản lý</option><option value="content_editor">Biên tập nội dung</option><option value="hr_admin">HR Admin</option></select></label></div><label><input type="checkbox" name="is_active" checked> Tài khoản đang hoạt động</label><p><button type="submit">Lưu hồ sơ</button></p><p id="profileAdminMessage" class="muted"></p></form></div><div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h3>Danh sách hồ sơ</h3><button class="secondary" onclick="loadProfileAdmin()">Tải lại</button></div><div id="profileAdminList" class="muted">Đang tải…</div></div>';
 }
 async function loadProfileAdmin(){
 const list=document.getElementById('profileAdminList'),sel=document.getElementById('profileDepartment');if(!list)return;
@@ -218,6 +218,7 @@ const d=Object.fromEntries(new FormData(form).entries()),msg=document.getElement
 if(!authUser||authProfile?.role!=='hr_admin'){msg.textContent='Không đủ quyền. Chỉ HR Admin được lưu hồ sơ.';return}
 const row={id:String(d.id||'').trim(),employee_code:String(d.employee_code||'').trim(),display_name:String(d.display_name||'').trim(),department_id:d.department_id||null,manager_id:d.manager_id||null,role:d.role,is_active:form.elements.is_active.checked};
 if(!row.id||!row.employee_code||!row.display_name){msg.textContent='Vui lòng nhập UID, mã nhân viên và họ tên.';return}
+if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(row.id)){msg.textContent='UID không đúng định dạng UUID. Hãy sao chép UID tại Supabase → Authentication → Users.';return}
 if(!supabaseClient){msg.textContent='Chưa khởi tạo được kết nối Supabase.';return}
 const btn=form.querySelector('button[type=submit]');if(btn){btn.disabled=true;btn.textContent='Đang lưu…'}
 msg.textContent='Đang lưu hồ sơ lên Supabase…';
@@ -228,7 +229,16 @@ await loadProfileAdmin();
 if(!(window.__kptProfiles||[]).some(p=>p.id===row.id))throw new Error('Supabase đã nhận lệnh lưu nhưng hồ sơ chưa xuất hiện khi tải lại. Kiểm tra quyền SELECT/RLS.');
 msg.textContent='Lưu thành công: '+(data.employee_code||row.employee_code)+' – '+(data.display_name||row.display_name)+'. Hồ sơ vẫn hiển thị trong danh sách bên dưới.';
 form.elements.id.value=row.id;
-}catch(error){msg.textContent='Lưu hồ sơ chưa thành công: '+(error.message||String(error))+' | Nếu báo permission denied, cần chạy migration 002 trên Supabase.'}
+}catch(error){
+const code=error.code||'',detail=error.message||String(error);
+if(code==='23503'||/profiles_id_fkey|foreign key constraint/i.test(detail)){
+msg.textContent='Không thể lưu: UID này chưa có tài khoản tương ứng trong Supabase Authentication → Users. HR Admin cần tạo/invite tài khoản trước, sau đó sao chép đúng UID (UUID) sang hồ sơ. Không nhập email hoặc mã nhân viên vào ô UID.';
+}else if(code==='42501'||/permission denied|row-level security|violates row-level security/i.test(detail)){
+msg.textContent='Không đủ quyền ghi hồ sơ (RLS). Kiểm tra tài khoản đang đăng nhập có role hr_admin và chạy migration 002 trên Supabase nếu chưa áp dụng.';
+}else{
+msg.textContent='Lưu hồ sơ chưa thành công: '+detail;
+}
+}
 finally{if(btn){btn.disabled=false;btn.textContent='Lưu hồ sơ'}}
 }
 function trainingDashboardView(){
