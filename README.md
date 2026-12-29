@@ -15,6 +15,7 @@ Open `index.html` in a modern browser. The prototype stores demo data in that br
 ## Supabase preparation
 - `DATA_MODEL.sql`: initial relational model
 - `supabase/migrations/001_initial_schema_and_rls.sql`: expanded schema and row-level security baseline for review/testing
+- `supabase/migrations/002_learning_sync_and_secure_quiz.sql`: stable external keys for course/lesson/quiz sync and server-side quiz grading RPC.
 - Quiz answer keys are separated from learner-readable quiz prompts. Grading is intended to run server-side (for example, in a Supabase Edge Function).
 
 The migration is a draft starting point, not a certified security review. Test every policy with separate learner, manager, content editor and HR admin accounts before any real data is loaded. In particular, validate profile provisioning, manager scope, assignment workflows, and server-side quiz grading.
@@ -27,8 +28,9 @@ Use synthetic/demo data only. Do not enter employee personal data or confidentia
 ## Recommended next steps
 1. Create a Supabase project and configure authentication and profile provisioning.
 2. Review and test the SQL migration/RLS policies in a staging project.
-3. Build a server-side quiz grading endpoint; never expose answer keys to browsers.
-4. Connect the frontend to the shared database and replace demo role switching with authenticated roles.
+3. Apply migration 002 in staging; seed stable course/lesson/quiz keys and validate RLS.
+4. Connect learner progress and assignments to the shared database; quiz attempts must use the secure grading RPC.
+5. Replace demo role switching with authenticated roles and verify access with separate test accounts.
 5. Add pre/post assessments, competency-level analysis and manager-validated application reviews.
 6. Pilot with a small group using approved content before wider rollout.
 
