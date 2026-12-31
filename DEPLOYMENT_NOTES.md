@@ -15,11 +15,14 @@
 - [ ] Privacy/security, backup and retention review
 
 ## Required setup
-1. Apply SQL files in this order:
-   - `001_initial_schema_and_rls.sql`
-   - `002_auth_profile_bootstrap.sql`
-   - `002_learning_sync_and_secure_quiz.sql`
-   - `003_centralized_learning_records.sql`
+1. Apply SQL files in this exact order (the repeated `002_` prefix is historical; each path is a distinct migration):
+1. `supabase/migrations/001_initial_schema_and_rls.sql`
+2. `supabase/migrations/002_auth_roles_catalog.sql`
+3. `supabase/migrations/002_auth_profile_bootstrap.sql`
+4. `supabase/migrations/002_learning_sync_and_secure_quiz.sql`
+5. `supabase/migrations/002_profile_admin_permissions.sql`
+6. `supabase/migrations/002_profile_manager_assignment.sql`
+7. `supabase/migrations/003_centralized_learning_records.sql`
 2. Create an initial HR Admin account in Supabase Authentication, then assign the matching profile role to `hr_admin` from SQL Editor.
 3. Add departments and employee profiles. Assign `manager_id` for direct-report reporting.
 4. Configure Supabase Auth redirect URLs and approved SMTP settings.
@@ -30,7 +33,7 @@
 - Lesson progress synchronization is implemented but will not work until migrations are applied.
 - Course catalogue, lesson content, course authoring, training requests and training evaluations remain local to each browser.
 - Assessment results are still browser-scored and local. They are not suitable as official training records. The secure grading RPC in migration 002 requires course/quiz/answer-key seeding and app integration.
-- The report currently reflects local browser data, not a company-wide centralized reporting dataset.
+- The report and CSV exports currently reflect browser-local assessment records, not a company-wide centralized reporting dataset. The report UI must label this scope accurately.
 - Build/deploy success does not prove browser functionality. Real-browser tests are still required.
 
 ## Privacy and rollout
