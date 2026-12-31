@@ -1,38 +1,43 @@
-# KPT Learning Hub — MVP
+# KPT Learning Hub
 
-Prototype of an internal learning hub for KPT Group.
+Internal learning platform for KPT Group. The current GitHub Pages build is a controlled pilot/prototype, not yet approved for production employee records.
 
-## Current prototype
-- Course catalogue with the KPT onboarding course (8 modules)
-- Lesson completion tracking and quiz attempts
-- HR demo authoring: create draft courses, add lessons/questions, review the course list, publish/unpublish
-- Local learning report: started courses, completed courses, quiz attempts, average score, demo pass rate, course breakdown
-- CSV export of quiz attempts
+## Current capabilities
+- KPT onboarding course with 8 expanded learning modules and practice activities.
+- Supabase email/password authentication and password recovery UI.
+- Supabase profile-based roles: HR Admin, Manager, Content Editor and Learner.
+- HR profile administration for existing Supabase Auth users.
+- Learner lesson progress can be synchronized to Supabase after the database migrations are applied.
+- Local lesson practice, quiz scoring, assessment history, badges, and training request/dashboard features.
+- CSV export for locally stored assessment/training data.
+- GitHub Actions structural smoke checks before GitHub Pages deployment.
 
-## Run locally
-Open `index.html` in a modern browser. The prototype stores demo data in that browser's `localStorage`.
+## Supabase setup order
+Apply in a staging Supabase project first, in this order:
+1. `supabase/migrations/001_initial_schema_and_rls.sql`
+2. `supabase/migrations/002_auth_profile_bootstrap.sql`
+3. `supabase/migrations/002_learning_sync_and_secure_quiz.sql`
+4. `supabase/migrations/003_centralized_learning_records.sql`
 
-## Supabase preparation
-- `DATA_MODEL.sql`: initial relational model
-- `supabase/migrations/001_initial_schema_and_rls.sql`: expanded schema and row-level security baseline for review/testing
-- `supabase/migrations/002_learning_sync_and_secure_quiz.sql`: stable external keys for course/lesson/quiz sync and server-side quiz grading RPC.
-- Quiz answer keys are separated from learner-readable quiz prompts. Grading is intended to run server-side (for example, in a Supabase Edge Function).
+Then:
+- Configure Authentication email confirmation, password recovery redirect URLs and an approved SMTP provider.
+- Create the initial HR Admin Auth user and assign `profiles.role = 'hr_admin'` from the Supabase SQL Editor (never from browser code).
+- Add departments and employee profiles; assign manager_id for direct-report scope.
+- Test with separate learner, manager, content editor and HR Admin accounts.
+- Seed courses, quizzes and private answer keys before enabling secure quiz grading through `submit_quiz_attempt`.
 
-The migration is a draft starting point, not a certified security review. Test every policy with separate learner, manager, content editor and HR admin accounts before any real data is loaded. In particular, validate profile provisioning, manager scope, assignment workflows, and server-side quiz grading.
+## Data and security boundaries
+- Supabase Auth and profile/role data are cloud-backed.
+- Lesson completion progress is cloud-backed only after migration 003 is applied.
+- Course catalogue/content and training requests/evaluations remain browser-local in this build.
+- Assessment scoring/history still runs locally in the browser. Do not use these scores as official HR assessment evidence. The secure server-side grading RPC exists in migration 002 but has not yet been connected to the current course content and answer keys.
+- The app's local CSV exports are not company-wide reports.
+- The public GitHub Pages URL and repository must use synthetic data only. Do not upload employee personal data, confidential documents, passwords or service-role keys.
 
-## Important limitations
-This is still a front-end prototype, not a production LMS. It does not yet provide real user accounts, shared database connection, multi-user synchronization, server-side quiz grading, secure file storage, or production hosting. The role switch is a demo control and is not access security. The prototype's browser-side quiz scoring is not secure for official assessment.
-
-Use synthetic/demo data only. Do not enter employee personal data or confidential company information until authentication, database access controls, privacy review, backups, and deployment security have been implemented and approved.
-
-## Recommended next steps
-1. Create a Supabase project and configure authentication and profile provisioning.
-2. Review and test the SQL migration/RLS policies in a staging project.
-3. Apply migration 002 in staging; seed stable course/lesson/quiz keys and validate RLS.
-4. Connect learner progress and assignments to the shared database; quiz attempts must use the secure grading RPC.
-5. Replace demo role switching with authenticated roles and verify access with separate test accounts.
-5. Add pre/post assessments, competency-level analysis and manager-validated application reviews.
-6. Pilot with a small group using approved content before wider rollout.
-
-## Content governance
-HR policy content in the onboarding source package must be checked against current approved KPT policies and applicable law before publication to employees. Course publication in this prototype is only a local demo state.
+## Production acceptance gates
+1. Apply and validate migrations in staging.
+2. Seed approved course content and answer keys; connect quiz submissions to the secure grading RPC.
+3. Move course authoring, assignments and training management to database-backed services.
+4. Test RLS isolation and manager scope using separate accounts.
+5. Test login, password reset, disabled accounts, mobile layout, progress sync and report exports in a real browser.
+6. Complete privacy, retention, backup/restore and hosting/security review before a real employee pilot.
