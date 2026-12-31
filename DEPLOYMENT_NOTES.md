@@ -1,24 +1,37 @@
 # Deployment & connection checklist
 
 ## Current status
-- [x] Self-contained interactive prototype (local browser storage)
-- [x] Synthetic CARE, HSE and communication courses
-- [x] Local learner/admin views
-- [x] Quiz scoring, badges, leaderboard and CSV export
-- [x] Draft relational schema
-- [x] GitHub repository created
-- [ ] Shared database provisioned
-- [ ] Secure authentication and permissions
-- [ ] Hosted preview URL
-- [ ] Privacy/security review
+- [x] GitHub Pages deployment workflow with structural smoke checks
+- [x] Expanded KPT onboarding course content (8 modules)
+- [x] Supabase browser client and email/password authentication UI
+- [x] Profile-based role UI and HR profile administration for existing Auth users
+- [x] SQL migrations for profile bootstrap, manager scope and centralized lesson progress
+- [x] Learner lesson progress sync code (requires migrations 001–003 to be applied)
+- [ ] Supabase migrations applied and verified in staging
+- [ ] Initial HR Admin account provisioned and role assigned
+- [ ] Course catalogue/content and training requests moved to shared database
+- [ ] Quiz content and private answer keys seeded; secure grading RPC connected to the app
+- [ ] Real-browser multi-role acceptance testing
+- [ ] Privacy/security, backup and retention review
 
-## Required before real pilot
-1. Confirm the repository and source-code sharing policy. This repository is currently public.
-2. Select an approved database and hosting provider after confirming free-tier terms and data location.
-3. Implement authentication and Row Level Security. Test learner-to-learner data isolation.
-4. Define who may create courses, assign training, view department reports and export records.
-5. Test backup, restore, retention and account deactivation.
-6. Pilot with synthetic data first; then a small group with company approval.
+## Required setup
+1. Apply SQL files in this order:
+   - `001_initial_schema_and_rls.sql`
+   - `002_auth_profile_bootstrap.sql`
+   - `002_learning_sync_and_secure_quiz.sql`
+   - `003_centralized_learning_records.sql`
+2. Create an initial HR Admin account in Supabase Authentication, then assign the matching profile role to `hr_admin` from SQL Editor.
+3. Add departments and employee profiles. Assign `manager_id` for direct-report reporting.
+4. Configure Supabase Auth redirect URLs and approved SMTP settings.
+5. Test RLS with separate learner, manager, content editor and HR Admin accounts.
 
-## Privacy note
-Use fictional names and departments in this prototype. Production employee data requires company approval, access controls and a documented purpose/retention policy. Public repositories must not contain employee data, secrets, API keys, credentials or confidential company information.
+## Current limitations
+- Login/authentication and profile data use Supabase, but successful login has not yet been verified against the live KPT Supabase project in this session.
+- Lesson progress synchronization is implemented but will not work until migrations are applied.
+- Course catalogue, lesson content, course authoring, training requests and training evaluations remain local to each browser.
+- Assessment results are still browser-scored and local. They are not suitable as official training records. The secure grading RPC in migration 002 requires course/quiz/answer-key seeding and app integration.
+- The report currently reflects local browser data, not a company-wide centralized reporting dataset.
+- Build/deploy success does not prove browser functionality. Real-browser tests are still required.
+
+## Privacy and rollout
+Use synthetic names and departments in the public prototype. Production employee data requires company approval, role-based access validation, retention rules, backups and a documented purpose. Never expose Supabase service_role keys or other secrets in browser code or a public repository.
