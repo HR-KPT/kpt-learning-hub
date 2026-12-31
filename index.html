@@ -127,7 +127,7 @@ if(authUser){
 }
 async function hydrateLearnerCloudData(){
   if(!supabaseClient||!authUser)return;
-  const {data,error}=await supabaseClient.from('learner_course_state').select('course_key,completed_lesson_indices,latest_score,updated_at');
+  const {data,error}=await supabaseClient.from('learner_course_state').select('course_key,completed_lesson_indices,updated_at');
   if(error)throw new Error('Không tải được tiến độ học tập: '+error.message);
   db.progress={};
   (data||[]).forEach(x=>{db.progress[x.course_key]={done:Array.isArray(x.completed_lesson_indices)?x.completed_lesson_indices:[],score:null}});
