@@ -20,6 +20,24 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Set up Node for JavaScript validation
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate inline JavaScript syntax
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const scripts = [...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)];
+          if (!scripts.length) throw new Error('No inline script found in index.html');
+          scripts.forEach((match, i) => {
+            const code = match[1].trim();
+            if (!code) return;
+            new Function(code);
+            console.log('Inline script ' + (i + 1) + ': syntax OK');
+          });
+          NODE
       - name: Configure Pages
         uses: actions/configure-pages@v5
         with:
