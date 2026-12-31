@@ -13,17 +13,21 @@ This guide helps the KPT project owner create a Supabase project and prepare it 
 7. Select the plan after checking current limits/pricing and KPT procurement approval. A free-tier project is suitable only for a controlled prototype, not an assumption of production availability or SLA.
 8. Create the project and wait until provisioning completes.
 
-## 2. Run the database migration
+## 2. Run the database migrations
 
-1. Open the new project.
-2. In the left navigation, open **SQL Editor**.
-3. In GitHub, open `supabase/migrations/001_initial_schema_and_rls.sql`.
-4. Copy the complete SQL file into a new SQL Editor query.
-5. Review it with the technical owner/security reviewer before execution. The file is a draft baseline, not a completed security audit.
-6. Run it in the new, empty project.
-7. Check the SQL Editor result for errors. Then open **Table Editor** and verify the tables exist.
+1. Open the project and go to **SQL Editor**.
+2. Review the SQL with the technical owner/security reviewer before execution. These scripts are a draft baseline, not a completed security audit.
+3. In a staging project, run each file below as a separate query, in this exact order. The repeated `002_` prefix is historical; select each file by its full path:
+1. `supabase/migrations/001_initial_schema_and_rls.sql`
+2. `supabase/migrations/002_auth_roles_catalog.sql`
+3. `supabase/migrations/002_auth_profile_bootstrap.sql`
+4. `supabase/migrations/002_learning_sync_and_secure_quiz.sql`
+5. `supabase/migrations/002_profile_admin_permissions.sql`
+6. `supabase/migrations/002_profile_manager_assignment.sql`
+7. `supabase/migrations/003_centralized_learning_records.sql`
+4. Check every query for errors. Verify the tables, policies, functions and triggers in Supabase before testing the app.
 
-Do not run this migration against a database that already contains production data without a migration/recovery plan.
+Do not run the initial schema against a database containing existing business data without a reviewed migration and recovery plan.
 
 ## 3. Get the browser connection details
 
@@ -58,7 +62,7 @@ Do not share:
 
 ## Current implementation status
 
-The GitHub repository contains the schema and RLS draft. The current `index.html` is still a localStorage prototype and does not yet connect to Supabase. Do not describe the app as multi-user or production-ready until the frontend authentication, database adapter, server-side grading, deployment and security tests are complete.
+The current GitHub Pages app includes Supabase email/password authentication and profile-based role UI. Learner lesson progress can sync to `learner_course_state` after the migrations are applied. Course catalogue/content, training requests/evaluations, assessment scoring/history, reports and CSV exports still use browser-local data. The secure quiz grading RPC exists but is not yet integrated with seeded quizzes and private answer keys. Do not describe the app as a complete multi-user learning system or production-ready until the remaining database-backed workflows, real-browser role tests, privacy review, backups and recovery checks are complete.
 
 Official references:
 - https://supabase.com/docs/guides/getting-started/quickstarts/reactjs
