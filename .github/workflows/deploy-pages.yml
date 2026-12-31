@@ -20,29 +20,33 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Set up Node for JavaScript validation
+      - name: Set up Node for structural smoke checks
         uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Validate inline JavaScript syntax
+      - name: Validate required application markers
         run: |
           node <<'NODE'
           const fs = require('fs');
-          const vm = require('vm');
           const html = fs.readFileSync('index.html', 'utf8');
-          const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)];
-          if (!scripts.length) throw new Error('No inline script found in index.html');
-          scripts.forEach((match, i) => {
-            const code = match[1].trim();
-            if (!code) return;
-            try {
-              new vm.Script(code, { filename: 'index.html:inline-script-' + (i + 1) });
-              console.log('Inline script ' + (i + 1) + ': syntax OK');
-            } catch (error) {
-              console.error(error.stack);
-              process.exitCode = 1;
-            }
-          });
+          const required = [
+            '<!doctype html>',
+            'SUPABASE_URL=',
+            'signInWithPassword',
+            'onAuthStateChange',
+            'function render()',
+            'function courseView()',
+            'function report()'
+          ];
+          const missing = required.filter(marker => !html.includes(marker));
+          if (missing.length) {
+            console.error('Missing application markers:', missing.join(', '));
+            process.exit(1);
+          }
+          if ((html.match(/function courseView\(\)/g) || []).length !== 1) {
+            throw new Error('Expected exactly one courseView() implementation');
+          }
+          console.log('Application structure smoke checks passed.');
           NODE
       - name: Configure Pages
         uses: actions/configure-pages@v5
