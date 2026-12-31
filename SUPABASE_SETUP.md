@@ -18,14 +18,16 @@ This guide helps the KPT project owner create a Supabase project and prepare it 
 1. Open the project and go to **SQL Editor**.
 2. Review the SQL with the technical owner/security reviewer before execution. These scripts are a draft baseline, not a completed security audit.
 3. In a staging project, run each file below as a separate query, in this exact order. The repeated `002_` prefix is historical; select each file by its full path:
-1. `supabase/migrations/001_initial_schema_and_rls.sql`
-2. `supabase/migrations/002_auth_roles_catalog.sql`
-3. `supabase/migrations/002_auth_profile_bootstrap.sql`
-4. `supabase/migrations/002_learning_sync_and_secure_quiz.sql`
-5. `supabase/migrations/002_profile_admin_permissions.sql`
-6. `supabase/migrations/002_profile_manager_assignment.sql`
-7. `supabase/migrations/003_centralized_learning_records.sql`
-4. Check every query for errors. Verify the tables, policies, functions and triggers in Supabase before testing the app.
+   1. `supabase/migrations/001_initial_schema_and_rls.sql`
+   2. `supabase/migrations/002_auth_roles_catalog.sql`
+   3. `supabase/migrations/002_auth_profile_bootstrap.sql`
+   4. `supabase/migrations/002_learning_sync_and_secure_quiz.sql`
+   5. `supabase/migrations/002_profile_admin_permissions.sql`
+   6. `supabase/migrations/002_profile_manager_assignment.sql`
+   7. `supabase/migrations/003_centralized_learning_records.sql`
+   8. `supabase/migrations/004_least_privilege_table_acl.sql`
+4. Check every query for errors. Verify the tables, policies, functions, triggers and effective table privileges in Supabase before testing the app.
+5. Migration 004 removes unnecessary direct table privileges from `anon` and `authenticated` on learning tables that the current browser app does not use, makes quiz attempts read-only for authenticated users, protects quiz answer keys, and grants the minimum required access to `learner_course_state`. It does not modify RLS policies. Test it in staging first; do not assume it has been applied to an existing project.
 
 Do not run the initial schema against a database containing existing business data without a reviewed migration and recovery plan.
 
@@ -62,7 +64,7 @@ Do not share:
 
 ## Current implementation status
 
-The current GitHub Pages app includes Supabase email/password authentication and profile-based role UI. Learner lesson progress can sync to `learner_course_state` after the migrations are applied. Course catalogue/content, training requests/evaluations, assessment scoring/history, reports and CSV exports still use browser-local data. The secure quiz grading RPC exists but is not yet integrated with seeded quizzes and private answer keys. Do not describe the app as a complete multi-user learning system or production-ready until the remaining database-backed workflows, real-browser role tests, privacy review, backups and recovery checks are complete.
+The current GitHub Pages app includes Supabase email/password authentication and profile-based role UI. It directly reads/writes `profiles` for HR profile administration and reads/upserts `learner_course_state` for learner progress. Course catalogue/content, training requests/evaluations, assessment scoring/history, badges and reports still use browser-local data. The secure quiz grading RPC exists but is not yet integrated with seeded quizzes and private answer keys. Do not describe the app as a complete multi-user learning system or production-ready until the remaining database-backed workflows, real-browser role tests, privacy review, backups and recovery checks are complete.
 
 Official references:
 - https://supabase.com/docs/guides/getting-started/quickstarts/reactjs
