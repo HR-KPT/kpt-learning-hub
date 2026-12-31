@@ -13,11 +13,14 @@ Internal learning platform for KPT Group. The current GitHub Pages build is a co
 - GitHub Actions structural smoke checks before GitHub Pages deployment.
 
 ## Supabase setup order
-Apply in a staging Supabase project first, in this order:
+Run each SQL file in the following explicit order in a staging project. The repeated `002_` filename prefix is historical; these are separate files and must be selected by their full path:
 1. `supabase/migrations/001_initial_schema_and_rls.sql`
-2. `supabase/migrations/002_auth_profile_bootstrap.sql`
-3. `supabase/migrations/002_learning_sync_and_secure_quiz.sql`
-4. `supabase/migrations/003_centralized_learning_records.sql`
+2. `supabase/migrations/002_auth_roles_catalog.sql`
+3. `supabase/migrations/002_auth_profile_bootstrap.sql`
+4. `supabase/migrations/002_learning_sync_and_secure_quiz.sql`
+5. `supabase/migrations/002_profile_admin_permissions.sql`
+6. `supabase/migrations/002_profile_manager_assignment.sql`
+7. `supabase/migrations/003_centralized_learning_records.sql`
 
 Then:
 - Configure Authentication email confirmation, password recovery redirect URLs and an approved SMTP provider.
@@ -31,7 +34,7 @@ Then:
 - Lesson completion progress is cloud-backed only after migration 003 is applied.
 - Course catalogue/content and training requests/evaluations remain browser-local in this build.
 - Assessment scoring/history still runs locally in the browser. Do not use these scores as official HR assessment evidence. The secure server-side grading RPC exists in migration 002 but has not yet been connected to the current course content and answer keys.
-- The app's local CSV exports are not company-wide reports.
+- Reports and CSV exports currently use browser-local learning records; they are not company-wide reports, even when the user is signed in.
 - The public GitHub Pages URL and repository must use synthetic data only. Do not upload employee personal data, confidential documents, passwords or service-role keys.
 
 ## Production acceptance gates
